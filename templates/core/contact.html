@@ -1,0 +1,171 @@
+<!-- templates/core/contact.html -->
+{% extends 'base.html' %}
+
+{% block content %}
+<style>
+    @keyframes smoothFadeIn {
+        from { opacity: 0; transform: translateY(30px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+    .fade-in-section { animation: smoothFadeIn 0.6s ease-out forwards; }
+    .fade-in-alert { animation: smoothFadeIn 0.6s ease-out forwards; }
+
+    .contact-form-card {
+        border: 2px solid var(--dark-navy) !important;
+        box-shadow: 0 15px 40px rgba(16, 25, 56, 0.15) !important;
+    }
+</style>
+
+<section class="py-5 bg-navy text-white text-center shadow-sm" id="contactTop">
+    <div class="container py-4">
+        <h1 class="display-5 fw-bold mb-3 font-medium text-white">تماس با ما</h1>
+        <p class="lead mb-0 text-white-50 font-light">مشتاقانه منتظر شنیدن صدای شما هستیم</p>
+    </div>
+</section>
+
+<div class="container mt-4" id="alertContainer"></div>
+
+<section class="py-5 mb-5">
+    <div class="container py-4 fade-in-section">
+        <div class="row align-items-center justify-content-between gy-5">
+
+            <!-- Left Side: Texts and Info -->
+            <div class="col-lg-5">
+                <h2 class="fw-bold text-navy mb-4"><i class="fa fa-headset me-2"></i> فرم ارتباط با موسسه</h2>
+                <p class="text-muted text-justify mb-5 font-light" style="line-height: 1.8;">
+                    در صورت داشتن هرگونه سوال، نیاز به مشاوره یا تمایل به رزرو وقت، فرم روبرو را تکمیل نمایید.
+                    کارشناسان حقوقی ما در اسرع وقت درخواست شما را بررسی کرده و با شما تماس خواهند گرفت.
+                </p>
+
+                <!-- Phone -->
+                <div class="d-flex align-items-center mb-4">
+                    <div class="icon-box bg-white text-navy shadow-sm me-3" style="width: 55px; height: 55px; border-radius: 1rem; border: 1px solid rgba(30,50,84,0.1); display: flex; justify-content: center; align-items: center;">
+                        <i class="fa fa-phone fa-lg"></i>
+                    </div>
+                    <span class="fw-bold text-navy fs-5" dir="ltr">{{ site_settings.contact_phone }}</span>
+                </div>
+
+                <!-- Email -->
+                <div class="d-flex align-items-center mb-3">
+                    <div class="icon-box bg-white text-navy shadow-sm me-3" style="width: 55px; height: 55px; border-radius: 1rem; border: 1px solid rgba(30,50,84,0.1); display: flex; justify-content: center; align-items: center;">
+                        <i class="fa fa-envelope fa-lg"></i>
+                    </div>
+                    <span class="fw-bold text-navy fs-5" dir="ltr">{{ site_settings.email|default:"info@shadmani.com" }}</span>
+                </div>
+            </div>
+
+            <!-- Right Side: The Form -->
+            <div class="col-lg-6">
+                <div class="card contact-form-card rounded-4 bg-white">
+                    <div class="card-body p-4 p-md-5">
+                        <form id="ajaxContactForm" method="post" action="{% url 'contact_page' %}">
+                            {% csrf_token %}
+                            <div class="row g-3">
+                                <div class="col-md-6">
+                                    <label class="form-label font-medium text-navy">نام و نام خانوادگی</label>
+                                    {{ form.name }}
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label font-medium text-navy">شماره تماس</label>
+                                    {{ form.phone }}
+                                </div>
+                                <div class="col-12">
+                                    <label class="form-label font-medium text-navy">ایمیل (اختیاری)</label>
+                                    {{ form.email }}
+                                </div>
+                                <div class="col-12">
+                                    <label class="form-label font-medium text-navy">پیام شما</label>
+                                    {{ form.message }}
+                                </div>
+
+                                <!-- Manual Math Captcha -->
+                                <div class="col-6 mt-3">
+                                    <label class="form-label font-small small text-navy">لطفا حاصل جمع زیر را وارد کنید</label>
+                                    <div class="input-group" dir="rtl">
+                                        <span class="input-group-text small bg-light text-navy fw-bold px-4">
+                                            {{ captcha_a }} + {{ captcha_b }} =
+                                        </span>
+                                        <input type="number" name="captcha" id="captchaInput" class="form-control small text-center font-medium" placeholder="؟" required>
+                                    </div>
+                                </div>
+
+                                <div class="col-12 mt-4 text-end">
+                                    <button type="submit" id="submitBtn" class="btn btn-navy btn-lg px-5 rounded-pill shadow-sm w-100">
+                                        <span id="btnText">ارسال پیام</span>
+                                        <i id="btnIcon" class="fa fa-paper-plane ms-2"></i>
+                                    </button>
+                                </div>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</section>
+
+<!-- JavaScript for AJAX -->
+<script>
+document.addEventListener("DOMContentLoaded", function() {
+    const form = document.getElementById('ajaxContactForm');
+    const alertContainer = document.getElementById('alertContainer');
+    const submitBtn = document.getElementById('submitBtn');
+    const btnText = document.getElementById('btnText');
+    const btnIcon = document.getElementById('btnIcon');
+
+    form.addEventListener('submit', function(e) {
+        e.preventDefault();
+
+        btnText.innerText = "در حال ارسال...";
+        btnIcon.className = "fa fa-spinner fa-spin ms-2";
+        submitBtn.disabled = true;
+
+        const formData = new FormData(form);
+
+        fetch(form.action, {
+            method: 'POST',
+            body: formData,
+            headers: {
+                'X-Requested-With': 'XMLHttpRequest'
+            }
+        })
+        .then(async response => {
+            const data = await response.json();
+            if (!response.ok) throw data; // Catch 400 status errors (like Captcha error)
+            return data;
+        })
+        .then(data => {
+            if (data.success) {
+                form.reset();
+                document.getElementById('contactTop').scrollIntoView({ behavior: 'smooth' });
+
+                alertContainer.innerHTML = `
+                    <div class="alert alert-success alert-dismissible fade-in-alert shadow-sm text-center fw-bold" role="alert">
+                        <i class="fa fa-check-circle me-2 fa-lg"></i> ${data.message}
+                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                    </div>
+                `;
+
+                // Clear the captcha input specifically just in case
+                document.getElementById('captchaInput').value = '';
+            }
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            // Handle custom captcha error
+            if (error.captcha_error) {
+                alert(error.captcha_error);
+            } else {
+                alert('خطایی در ارسال فرم رخ داد. لطفا اطلاعات را بررسی کنید.');
+            }
+        })
+        .finally(() => {
+            btnText.innerText = "ارسال پیام";
+            btnIcon.className = "fa fa-paper-plane ms-2";
+            submitBtn.disabled = false;
+        });
+    });
+});
+</script>
+{% endblock %}

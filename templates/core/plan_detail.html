@@ -1,0 +1,185 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<style>
+    .plan-detail-card {
+        border-radius: 1.5rem;
+        overflow: hidden;
+    }
+    .plan-header {
+        background-color: var(--dark-navy);
+        padding: 3rem 2rem;
+        position: relative;
+    }
+    .plan-stat-box {
+        background: rgba(255, 255, 255, 0.05);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        border-radius: 1rem;
+        padding: 1.5rem 1rem;
+        height: 100%;
+    }
+    .plan-list-item {
+        display: flex;
+        align-items: flex-start;
+        margin-bottom: 1.5rem;
+        font-size: 1.05rem;
+        color: #4a5568;
+    }
+    .plan-list-icon {
+        min-width: 30px;
+        margin-top: 5px;
+    }
+</style>
+
+<div class="container py-5 my-4">
+    <div class="row justify-content-center">
+        <div class="col-lg-10">
+
+            <div class="card plan-detail-card border-0 shadow-lg mb-5">
+
+                <!-- GOLD PLAN -->
+                {% if plan.icon == 'gold-icon' %}
+                <div class="plan-header text-center text-white" style="border-bottom: 5px solid #FFD700;">
+                    <i class="fa fa-medal fa-5x mb-4" style="color: #FFD700; text-shadow: 0 0 20px rgba(255,215,0,0.3);"></i>
+                    <h1 class="fw-bold mb-5">{{ plan.title }}</h1>
+
+                    <div class="row g-3 justify-content-center text-center">
+                        <div class="col-md-4">
+                            <div class="plan-stat-box">
+                                <p class="text-white-50 font-light mb-3 small">مدت قرارداد</p>
+                                <h4 class="fw-bold mb-0">{{ plan.duration }}</h4>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="plan-stat-box">
+                                <p class="text-white-50 font-light mb-3 small">تعداد پرونده‌های مورد وکالت</p>
+                                <h4 class="fw-bold mb-1">{{ plan.case_count }} پرونده</h4>
+                                <small class="font-light">با هر موضوع به انتخاب شرکت</small>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="plan-stat-box" style="background: rgba(255, 215, 0, 0.1); border-color: rgba(255, 215, 0, 0.3);">
+                                <p class="text-white-50 font-light mb-3 small">مبلغ پرداخت ماهانه به وکالت‌خانه</p>
+                                <h4 class="fw-bold mb-0" style="color: #FFD700;">{{ plan.price }} تومان</h4>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card-body p-4 p-md-5 bg-white">
+                    <h4 class="fw-bold text-navy mb-4 border-bottom pb-3">خدمات {{ plan.title }} :</h4>
+                    <div class="font-light text-justify" style="line-height: 2;">
+                        {% for service in plan.services_list %}
+                        <div class="plan-list-item">
+                            <div class="plan-list-icon"><i class="fa fa-check-circle text-success fs-5"></i></div>
+                            <div>{{ service }}</div>
+                        </div>
+                        {% empty %}
+                        <p class="text-muted">هیچ خدمتی برای این طرح ثبت نشده است.</p>
+                        {% endfor %}
+                    </div>
+                </div>
+
+
+                <!-- SILVER PLAN -->
+                {% elif plan.icon == 'silver-icon' %}
+                <div class="plan-header text-center text-white" style="border-bottom: 5px solid #C0C0C0;">
+                    <i class="fa fa-medal fa-5x mb-4" style="color: #C0C0C0; text-shadow: 0 0 20px rgba(192,192,192,0.3);"></i>
+                    <h1 class="fw-bold mb-5">{{ plan.title }}</h1>
+
+                    <div class="row g-3 justify-content-center text-center">
+                        <div class="col-md-4">
+                            <div class="plan-stat-box">
+                                <p class="text-white-50 font-light mb-3 small">مدت قرارداد</p>
+                                <h4 class="fw-bold mb-0">{{ plan.duration }}</h4>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="plan-stat-box">
+                                <p class="text-white-50 font-light mb-3 small">تعداد پرونده‌های مورد وکالت</p>
+                                <h4 class="fw-bold mb-1">{{ plan.case_count }} پرونده</h4>
+                                <small class="font-light">با هر موضوع به انتخاب شرکت</small>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="plan-stat-box" style="background: rgba(192, 192, 192, 0.1); border-color: rgba(192, 192, 192, 0.3);">
+                                <p class="text-white-50 font-light mb-3 small">مبلغ پرداخت ماهانه به وکالت‌خانه</p>
+                                <h4 class="fw-bold mb-0" style="color: #C0C0C0;">{{ plan.price }} تومان</h4>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card-body p-4 p-md-5 bg-white">
+                    <h4 class="fw-bold text-navy mb-4 border-bottom pb-3">خدمات {{ plan.title }} :</h4>
+                    <div class="font-light text-justify" style="line-height: 2;">
+                        {% for service in plan.services_list %}
+                        <div class="plan-list-item">
+                            <div class="plan-list-icon"><i class="fa fa-check-circle text-success fs-5"></i></div>
+                            <div>{{ service }}</div>
+                        </div>
+                        {% empty %}
+                        <p class="text-muted">هیچ خدمتی برای این طرح ثبت نشده است.</p>
+                        {% endfor %}
+                    </div>
+                </div>
+
+
+                <!-- BRONZE PLAN -->
+                {% else %}
+                <div class="plan-header text-center text-white" style="border-bottom: 5px solid #CD7F32;">
+                    <i class="fa fa-medal fa-5x mb-4" style="color: #CD7F32; text-shadow: 0 0 20px rgba(205,127,50,0.3);"></i>
+                    <h1 class="fw-bold mb-5">{{ plan.title }}</h1>
+
+                    <div class="row g-3 justify-content-center text-center">
+                        <div class="col-md-4">
+                            <div class="plan-stat-box">
+                                <p class="text-white-50 font-light mb-3 small">مدت قرارداد</p>
+                                <h4 class="fw-bold mb-0">{{ plan.duration }}</h4>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="plan-stat-box">
+                                <p class="text-white-50 font-light mb-3 small">تعداد پرونده‌های مورد وکالت</p>
+                                <h4 class="fw-bold mb-1">{{ plan.case_count }} پرونده</h4>
+                                <small class="font-light">با هر موضوع به انتخاب شرکت</small>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="plan-stat-box" style="background: rgba(205, 127, 50, 0.1); border-color: rgba(205, 127, 50, 0.3);">
+                                <p class="text-white-50 font-light mb-3 small">مبلغ پرداخت ماهانه به وکالت‌خانه</p>
+                                <h4 class="fw-bold mb-0" style="color: #CD7F32;">{{ plan.price }} تومان</h4>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card-body p-4 p-md-5 bg-white">
+                    <h4 class="fw-bold text-navy mb-4 border-bottom pb-3">خدمات {{ plan.title }} :</h4>
+                    <div class="font-light text-justify" style="line-height: 2;">
+                        {% for service in plan.services_list %}
+                        <div class="plan-list-item">
+                            <div class="plan-list-icon"><i class="fa fa-check-circle text-success fs-5"></i></div>
+                            <div>{{ service }}</div>
+                        </div>
+                        {% empty %}
+                        <p class="text-muted">هیچ خدمتی برای این طرح ثبت نشده است.</p>
+                        {% endfor %}
+                    </div>
+                </div>
+                {% endif %}
+
+            </div>
+
+            <!-- Call to action -->
+            <div class="text-center mt-5">
+                <p class="text-muted font-light fs-5 mb-4">جهت رزرو و عقد قرارداد با مشاورین ما تماس حاصل فرمایید.</p>
+                <a href="tel:{{ site_settings.contact_phone }}" class="btn btn-navy btn-lg px-5 rounded-pill shadow-sm">
+                    <i class="fa fa-phone me-2"></i> تماس با ما: <span dir="ltr">{{ site_settings.contact_phone }}</span>
+                </a>
+            </div>
+            
+        </div>
+    </div>
+</div>
+{% endblock %}

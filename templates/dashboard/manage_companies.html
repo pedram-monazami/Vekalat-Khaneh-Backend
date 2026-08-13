@@ -1,0 +1,196 @@
+<!-- templates/dashboard/manage_companies.html -->
+{% extends 'base_dashboard.html' %}
+
+{% block content %}
+<!-- Custom CSS for Gold/Silver/Bronze badges -->
+<style>
+    .badge-gold { background: linear-gradient(135deg, #BF953F, #FCF6BA, #B38728, #FBF5B7); color: #5a3c00 !important; border: 1px solid #B38728; }
+    .badge-silver { background: linear-gradient(135deg, #8c8c8c, #e6e6e6, #8c8c8c, #f2f2f2); color: #333333 !important; border: 1px solid #8c8c8c; }
+    .badge-bronze { background: linear-gradient(135deg, #cd7f32, #ffcba4, #cd7f32, #ffd8b8); color: #5a2e00 !important; border: 1px solid #cd7f32; }
+</style>
+
+<!-- Page Header -->
+<div class="d-flex flex-sm-row flex-column justify-content-between align-items-center mb-4 border-bottom pb-3">
+    <h4 class="fw-bold text-primary-theme m-0"><i class="fa fa-building me-2"></i> مدیریت شرکت‌های موکل</h4>
+    <button class="btn btn-theme rounded-pill mt-2 mt-sm-0 px-4 shadow-sm" data-bs-toggle="modal" data-bs-target="#addCompanyModal">
+        <i class="fa fa-plus me-1"></i> ثبت شرکت جدید
+    </button>
+</div>
+
+<!-- Companies Table -->
+<div class="card shadow-sm border-0 rounded-4">
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0 border-0 text-nowrap">
+                <thead class="table-light">
+                    <tr>
+                        <!-- Added min-width so text won't crush on mobile -->
+                        <th class="ps-4 text-center" style="width: 22%; min-width: 150px;">نام شرکت</th>
+                        <th class="text-center" style="width: 22%; min-width: 140px;">طرح خریداری شده</th>
+                        <th class="text-center" style="width: 22%; min-width: 130px;">تعداد پرونده‌ها</th>
+                        <th class="text-center" style="width: 22%; min-width: 120px;">تاریخ عضویت</th>
+                        <th class="text-center pe-4" style="width: 12%; min-width: 100px;">عملیات</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for comp in companies %}
+                    <tr>
+                        <!-- Showing the company's first_name -->
+                        <td class="ps-4 fw-bold text-center text-primary-theme text-truncate">{{ comp.first_name|default:comp.username }}</td>
+
+                        <!-- Colorful Plans -->
+                        <td class="text-center">
+                            {% if comp.purchased_plan == 'gold' %}
+                                <span class="badge badge-gold rounded-pill fs-6 px-3 py-2 shadow-sm">طرح طلایی</span>
+                            {% elif comp.purchased_plan == 'silver' %}
+                                <span class="badge badge-silver rounded-pill fs-6 px-3 py-2 shadow-sm">طرح نقره‌ای</span>
+                            {% elif comp.purchased_plan == 'bronze' %}
+                                <span class="badge badge-bronze rounded-pill fs-6 px-3 py-2 shadow-sm">طرح برنزی</span>
+                            {% else %}
+                                <span class="badge bg-light text-muted border rounded-pill px-3 py-2">بدون طرح</span>
+                            {% endif %}
+                        </td>
+
+                        <!-- Dynamic Case Count -->
+                        <td class="text-center">
+                            <span class="badge bg-secondary bg-opacity-10 text-dark border border-secondary border-opacity-25 rounded-pill px-3 py-2 fs-6">
+                                {{ comp.case_count|default:"0" }} پرونده
+                            </span>
+                        </td>
+
+                        <!-- Enrollment Date -->
+                        <td class="text-muted text-center small">
+                            <i class="fa fa-calendar-alt me-1"></i> {{ comp.date_joined|date:"Y/m/d" }}
+                        </td>
+
+                        <!-- Actions -->
+                        <td class="text-center pe-4">
+                            <button class="btn btn-sm btn-light rounded-circle text-warning shadow-sm border me-1" data-bs-toggle="modal" data-bs-target="#editModal{{ comp.id }}" title="ویرایش اطلاعات">
+                                <i class="fa fa-edit"></i>
+                            </button>
+                            <a href="{% url 'delete_company' comp.id %}" class="btn btn-sm btn-light rounded-circle text-danger shadow-sm border" title="حذف شرکت" onclick="return confirm('آیا از حذف این شرکت مطمئن هستید؟ تمام پرونده‌های متصل به این شرکت بدون مالک خواهند شد.')">
+                                <i class="fa fa-trash"></i>
+                            </a>
+                        </td>
+                    </tr>
+
+                    <!-- Modal: Edit Company (Wide Modal with Grid) -->
+                    <div class="modal fade" id="editModal{{ comp.id }}" tabindex="-1">
+                        <div class="modal-dialog modal-lg"> <!-- Added modal-lg -->
+                            <div class="modal-content border-0 shadow">
+                                <form method="post" action="{% url 'edit_company' comp.id %}">
+                                    {% csrf_token %}
+                                    <div class="modal-header bg-white border-bottom">
+                                        <h5 class="modal-title fw-bold text-primary-theme"><i class="fa fa-edit me-2"></i> ویرایش اطلاعات: {{ comp.first_name|default:comp.username }}</h5>
+                                        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                                    </div>
+                                    <div class="modal-body row g-3 p-4"> <!-- Used grid row -->
+
+                                        <div class="col-md-6">
+                                            <label class="form-label fw-bold">نام شرکت (نماینده)</label>
+                                            <input type="text" name="first_name" class="form-control" value="{{ comp.first_name }}">
+                                        </div>
+                                        <div class="col-md-6">
+                                            <label class="form-label fw-bold">نام کاربری (جهت ورود)</label>
+                                            <input type="text" name="username" class="form-control" value="{{ comp.username }}" required dir="ltr">
+                                        </div>
+                                        <div class="col-md-6">
+                                            <label class="form-label fw-bold">ایمیل شرکت</label>
+                                            <input type="email" name="email" class="form-control" value="{{ comp.email }}" dir="ltr">
+                                        </div>
+                                        <div class="col-md-6">
+                                            <label class="form-label fw-bold">شناسه ملی شرکت</label>
+                                            <input type="text" name="company_national_id" class="form-control" value="{{ comp.company_national_id }}" dir="ltr">
+                                        </div>
+                                        <div class="col-md-6">
+                                            <label class="form-label fw-bold">شماره تماس</label>
+                                            <input type="text" name="phone_number" class="form-control" value="{{ comp.phone_number }}" dir="ltr">
+                                        </div>
+                                        <div class="col-md-6">
+                                            <label class="form-label fw-bold">طرح خریداری شده</label>
+                                            <select name="purchased_plan" class="form-select">
+                                                <option value="" {% if not comp.purchased_plan %}selected{% endif %}>بدون طرح (ثبت‌نام اولیه)</option>
+                                                <option value="gold" {% if comp.purchased_plan == 'gold' %}selected{% endif %}>طرح طلایی</option>
+                                                <option value="silver" {% if comp.purchased_plan == 'silver' %}selected{% endif %}> طرح نقره‌ای</option>
+                                                <option value="bronze" {% if comp.purchased_plan == 'bronze' %}selected{% endif %}>طرح برنزی</option>
+                                            </select>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <label class="form-label fw-bold">رمز عبور جدید</label>
+                                            <input type="password" name="password" class="form-control" placeholder="تنها در صورت تغییر وارد کنید" dir="ltr">
+                                        </div>
+
+                                    </div>
+                                    <div class="modal-footer bg-light border-0">
+                                        <button type="button" class="btn btn-secondary rounded-pill px-4" data-bs-dismiss="modal">انصراف</button>
+                                        <button type="submit" class="btn btn-theme rounded-pill px-4 shadow-sm">ذخیره تغییرات</button>
+                                    </div>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                    {% empty %}
+                    <tr>
+                        <td colspan="5" class="text-center text-muted py-5">
+                            <i class="fa fa-building fa-2x mb-3 d-block text-light"></i>
+                            هیچ شرکتی ثبت نشده است.
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<!-- Admin Analytics Plot: Purchased Plans -->
+{% if plot_html %}
+<div class="row mt-5">
+    <div class="col-md-6 col-8 mx-auto">
+        <div class="card shadow-sm border-0 rounded-4 overflow-hidden">
+            <div class="card-header bg-white border-bottom py-3">
+                <h5 class="mb-0 fw-bold text-primary-theme text-center">
+                    <i class="fa fa-chart-bar me-2 text-warning"></i> طرح‌های خریداری شده
+                </h5>
+            </div>
+            <div class="card-body bg-light text-center p-1">
+                {{ plot_html|safe }}
+            </div>
+        </div>
+    </div>
+</div>
+{% endif %}
+
+<!-- Modal: Add Company (Wide Modal with Grid) -->
+<div class="modal fade" id="addCompanyModal" tabindex="-1">
+    <div class="modal-dialog modal-lg"> <!-- Added modal-lg -->
+        <div class="modal-content border-0 shadow">
+            <form method="post" action="{% url 'add_company' %}">
+                {% csrf_token %}
+                <div class="modal-header bg-white border-bottom">
+                    <h5 class="modal-title fw-bold text-primary-theme"><i class="fa fa-plus-circle me-2"></i> ثبت شرکت جدید</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body row g-3 p-4"> <!-- Grid layout for the Add form -->
+                    {% for field in form %}
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold">{{ field.label }}</label>
+                            {{ field }}
+                            {% if field.help_text %}
+                                <small class="text-muted d-block mt-1">{{ field.help_text }}</small>
+                            {% endif %}
+                            {% if field.errors %}
+                                <div class="text-danger small mt-1">{{ field.errors.0 }}</div>
+                            {% endif %}
+                        </div>
+                    {% endfor %}
+                </div>
+                <div class="modal-footer bg-light border-0">
+                    <button type="button" class="btn btn-secondary rounded-pill px-4" data-bs-dismiss="modal">انصراف</button>
+                    <button type="submit" class="btn btn-theme rounded-pill px-4 shadow-sm">ثبت شرکت</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

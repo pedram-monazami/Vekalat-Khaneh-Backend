@@ -1,0 +1,379 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+<!-- Custom Animations for Landing Page -->
+<style>
+    /* Floating Hero Banner Container */
+    .about-hero-container {
+        position: relative;
+        margin: 2rem auto 5rem auto;
+        width: 95%;
+        max-width: 1400px;
+        min-height: 60vh;
+        border-radius: 1.5rem;
+        overflow: hidden;
+        box-shadow: 0 15px 40px rgba(16, 25, 56, 0.2);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        opacity: 1;
+    }
+
+    .about-hero-bg-img {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        object-fit: fill;
+        object-position: center center;
+        z-index: 1;
+    }
+
+    .about-overlay {
+        position: absolute;
+        top: 0; left: 0; right: 0; bottom: 0;
+        background-color: rgba(30, 50, 84, 0.6);
+        z-index: 2;
+    }
+
+    .about-hero-content {
+        position: relative;
+        z-index: 3;
+        text-align: center;
+        padding: 2rem;
+        width: 100%;
+    }
+
+    .slide-in-left { opacity: 0; transform: translateX(200px); transition: all 1.5s ease; }
+    .slide-in-right { opacity: 0; transform: translateX(-200px); transition: all 1.5s ease; }
+    .slide-in-bottom { opacity: 0; transform: translateY(200px); transition: all 1.5s ease; }
+    .visible { opacity: 1 !important; transform: translate(0) !important; }
+
+    .plan-card-modern {
+        border-radius: 1.5rem !important; /* Rounder corners */
+        background: white;
+        transition: transform 0.4s ease, box-shadow 0.4s ease;
+        box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05); /* Light default shadow */
+    }
+
+    .plan-card-modern:hover {
+        transform: translateY(-12px);
+        /* Deep dark-blue shadow based on your palette */
+        box-shadow: 0 15px 35px rgba(16, 25, 56, 0.25) !important;
+    }
+
+    .transition-all:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 10px 20px rgba(0, 0, 0, 0.2) !important;
+        background-color: #f8f9fa !important; /* Slight off-white on hover */
+    }
+
+    .medal-icon {
+        font-size: 2rem;
+    }
+
+    @media (min-width: 992px) {
+        .medal-icon {
+            font-size: 3rem;
+        }
+    }
+</style>
+
+<!-- 1. Hero Section (Image #1 style) -->
+<section id="aboutHero" class="about-hero-container">
+    {% if site_settings.hero_image %}
+        <img src="{{ site_settings.hero_image.url }}" alt="وکالت‌خانه شادمانی" class="about-hero-bg-img">
+    {% endif %}
+    <div class="about-overlay"></div>
+    <div class="about-hero-content">
+        <h1 class="fw-bold text-white mb-3" style="font-size: 2.5rem;">وکالت‌خانه شادمانی</h1>
+        <p class="text-white-50 font-light mb-5 fs-5">ارائه دهنده تخصصی‌ترین خدمات حقوقی و مشاوره‌ای برای اشخاص و شرکت‌ها</p>
+        <div class="d-inline-block mt-5 mb-0 p-1 rounded-pill" style="background-color: rgba(255, 255, 255, 0.15);">
+            <a href="{% url 'login' %}" class="btn btn-theme bg-white text-navy fw-bold rounded-pill px-4 py-3 shadow-sm" style="border: 2px solid white;">
+                ورود به کارتابل اعضا <i class="fa fa-arrow-left ms-2"></i>
+            </a>
+        </div>
+    </div>
+</section>
+
+<!-- 3. Modern Plans Section (Smaller & Thinner Fonts) -->
+<section id="plans-section" class="py-5 container my-4 overflow-hidden">
+    <div class="text-center mb-5">
+        <h3 class="fw-bold text-navy">طرح‌های وکالتی جهت عقد قرارداد</h3>
+        <p class="text-muted font-light">ویژه شرکت‌های تجاری و موسسات</p>
+    </div>
+
+    <!-- Added justify-content-center and changed column widths to narrow the cards -->
+    <div class="row g-5 text-center justify-content-center px-md-0 px-5">
+
+        <!-- Gold Plan (Slides from Right in RTL) -->
+        <div class="col-md-4 col-lg-3 animate-on-scroll slide-in-left">
+            <div class="card h-100 border-0 plan-card-modern" style="border-top: 5px solid #FFD700 !important;">
+                <div class="card-body py-4 px-3 d-flex flex-column">
+                    <div class="mb-3">
+                        <i class="fa fa-medal medal-icon fa-2x fa-md-3x mb-3" style="color: #FFD700;"></i>
+                        <h5 class="card-title font-medium mb-2 text-navy">طرح طلایی</h5>
+                    </div>
+                    <p class="card-text text-muted mb-4 font-light flex-grow-1" style="font-size: 0.85rem; line-height: 1.8;">
+                        پشتیبانی و خدمات حقوقی نامحدود با بالاترین سطح اولویت برای شرکت‌های بزرگ
+                    </p>
+                    <div>
+                        <a href="{% url 'plan_detail' 'gold' %}" class="btn btn-outline-warning btn-sm rounded-pill px-4 font-light">اطلاعات بیشتر</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Silver Plan (Slides from Bottom) -->
+        <div class="col-md-4 col-lg-3 animate-on-scroll slide-in-bottom">
+            <div class="card h-100 border-0 plan-card-modern" style="border-top: 5px solid #C0C0C0 !important;">
+                <div class="card-body py-4 px-3 d-flex flex-column">
+                    <div class="mb-3">
+                        <i class="fa medal-icon fa-medal fa-2x mb-3" style="color: #C0C0C0;"></i>
+                        <h5 class="card-title font-medium mb-2 text-navy">طرح نقره‌ای</h5>
+                    </div>
+                    <p class="card-text text-muted mb-4 font-light flex-grow-1" style="font-size: 0.85rem; line-height: 1.8;">
+                        مشاوره و پیگیری پرونده‌های حقوقی با هزینه‌ای مقرون‌به‌صرفه برای کسب‌وکارهای متوسط
+                    </p>
+                    <div>
+                        <a href="{% url 'plan_detail' 'silver' %}" class="btn btn-outline-secondary btn-silver btn-sm rounded-pill px-4 font-light">اطلاعات بیشتر</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Bronze Plan (Slides from Left in RTL) -->
+        <div class="col-md-4 col-lg-3 animate-on-scroll slide-in-right">
+            <div class="card h-100 border-0 plan-card-modern" style="border-top: 5px solid #CD7F32 !important;">
+                <div class="card-body py-4 px-3 d-flex flex-column">
+                    <div class="mb-3">
+                        <i class="fa fa-medal medal-icon fa-2x fa-md-3x mb-3" style="color: #CD7F32;"></i>
+                        <h5 class="card-title font-medium mb-2 text-navy">طرح برنزی</h5>
+                    </div>
+                    <p class="card-text text-muted mb-4 font-light flex-grow-1" style="font-size: 0.85rem; line-height: 1.8;">
+                        خدمات حقوقی پایه و مشاوره‌های دوره‌ای مناسب برای شرکت‌های نوپا و استارتاپ‌ها
+                    </p>
+                    <div>
+                        <a href="{% url 'plan_detail' 'bronze' %}" class="btn btn-outline-dark btn-outline-bronze btn-sm rounded-pill px-4 font-light">اطلاعات بیشتر</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+</section>
+
+<!-- 2. About Us Section (Hardcoded text, justified, logo right) -->
+<section class="py-5">
+    <div class="container" style="max-width: 100%">
+        <div class="row align-items-center flex-column-reverse flex-xl-row justify-content-between px-lg-5 mx-lg-5">
+            <div class="col-xl-6 col-10 text-center text-lg-start">
+                <h2 class="fw-bold text-navy my-4">معرفی مؤسسه</h2>
+                <p class="text-muted text-justify font-light" style="line-height: 2.2; font-size: 1.05rem;">
+                    {{ site_settings.about_us_text|linebreaksbr }}
+                </p>
+                <div class="mt-4 text-center text-lg-start">
+                    <a href="{% url 'about_page' %}" class="btn btn-outline-navy rounded-pill px-4">توضیحات بیشتر <i class="fa fa-chevron-left ms-2 small"></i></a>
+                </div>
+            </div>
+
+            <div class="col-xl-5 col-lg-8 col-8 text-center mb-5 mb-lg-0">
+                {% if site_settings.landing_about_image %}
+                    <img src="{{ site_settings.landing_about_image.url }}"
+                         alt="معرفی موسسه"
+                         class="img-fluid rounded-5 shadow"
+                         style="width: 100%; object-fit: cover;">
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- 4. Counters Section (Dark Navy Background, smaller numbers, repeating animation) -->
+<section class="py-5 bg-navy counters-section">
+    <div class="container py-3">
+        <div class="text-center mb-4">
+            <i class="fa fa-leaf text-accent fa-2x mb-3"></i>
+            <h4 class="fw-bold text-white">اعتماد شما پایه‌گذار موفقیت ما در مسیر پیشرفت است</h4>
+        </div>
+        <div class="row text-center mt-5">
+            <div class="col-3">
+                <h2 class="fw-bold text-white counter-value mb-1" data-target="{{ site_settings.number_of_cases|default:74 }}">0</h2>
+                <p class="text-white-50 small mb-0">تعداد پرونده‌ها</p>
+            </div>
+            <div class="col-3 border-start border-secondary">
+                <h2 class="fw-bold text-white counter-value mb-1" data-target="{{ site_settings.legal_consultations|default:74 }}">0</h2>
+                <p class="text-white-50 small mb-0">مشاوره‌های حقوقی</p>
+            </div>
+            <div class="col-3 border-start border-secondary">
+                <h2 class="fw-bold text-white counter-value mb-1" data-target="{{ site_settings.successful_cases|default:74 }}">0</h2>
+                <p class="text-white-50 small mb-0">پرونده‌های موفق</p>
+            </div>
+            <div class="col-3 border-start border-secondary">
+                <h2 class="fw-bold text-white mb-1"><span class="counter-value" data-target="{{ site_settings.client_satisfaction|default:100 }}">0</span>%</h2>
+                <p class="text-white-50 small mb-0">رضایت موکلین</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- 5. Modern Contact Cards Section -->
+<section class="py-5 text-center my-5">
+    <div class="container py-4">
+        <h2 class="fw-bold text-navy mb-3">همین حالا با مشاور خود تماس بگیرید</h2>
+        <p class="text-muted font-light mb-5" style="font-size: 0.95rem;">
+            کارشناسان وکالت‌خانه شادمانی از ساعت ۹ صبح الی ۸ عصر آماده پاسخگویی به شما متقاضیان محترم هستند.
+        </p>
+
+        <div class="row justify-content-center g-5">
+
+            <!-- Phone Card -->
+            <div class="col-md-6 col-lg-6">
+                <a href="tel:{{ site_settings.contact_phone }}" class="text-decoration-none justify-content-center justify-content-lg-end row">
+                    <div class="contact-card-modern p-3 px-lg-4 h-100 w-75 max-w-xl-50">
+                        <div class="contact-icon-box mb-3">
+                            <i class="fa fa-phone fa-1x"></i>
+                        </div>
+                        <h6 class="fw-bold text-navy mb-3">ارتباط تلفنی مستقیم</h6>
+                        <p class="text-muted font-light mb-0 fs-6" dir="ltr">{{ site_settings.contact_phone }}</p>
+                    </div>
+                </a>
+            </div>
+
+            <!-- Email Card -->
+            <div class="col-md-6 col-lg-6">
+                <a href="mailto:{{ site_settings.email|default:'info@shadmani.com' }}" class="text-decoration-none justify-content-center justify-content-lg-start row">
+                    <div class="contact-card-modern p-3 px-lg-4 h-100 w-75 max-w-xl-50">
+                        <div class="contact-icon-box mb-3">
+                            <i class="fa fa-envelope fa-1x"></i>
+                        </div>
+                        <h6 class="fw-bold text-navy mb-3">پست الکترونیک</h6>
+                        <p class="text-muted font-light mb-0 fs-6" dir="ltr">{{ site_settings.email|default:"info@shadmani.com" }}</p>
+                    </div>
+                </a>
+            </div>
+
+        </div>
+    </div>
+</section>
+
+<!-- 6. Cleaner FAQ Section -->
+<section id="faq-section" class="py-5 container mb-5">
+    <div class="text-center mb-5">
+        <h2 class="fw-bold text-navy">سوالات متداول</h2>
+    </div>
+
+    <div class="row justify-content-center">
+        <div class="col-lg-6">
+            <div class="accordion accordion-flush" id="faqAccordion">
+                {% for faq in faqs %}
+                <div class="accordion-item border rounded-4 mb-2 overflow-hidden shadow-sm">
+                    <h2 class="accordion-header" id="heading{{ faq.id }}">
+                        <button class="accordion-button collapsed fw-bold text-navy py-3 px-4" style="background-color: white;" type="button" data-bs-toggle="collapse" data-bs-target="#collapse{{ faq.id }}">
+                            {{ faq.question }}
+                        </button>
+                    </h2>
+                    <div id="collapse{{ faq.id }}" class="accordion-collapse collapse" data-bs-parent="#faqAccordion">
+                        <div class="accordion-body text-muted font-light px-4 bg-light text-justify" style="line-height: 1.8; font-size: 0.95rem;">
+                            {{ faq.answer|linebreaks }}
+                        </div>
+                    </div>
+                </div>
+                {% empty %}
+                <p class="text-center text-muted">سوالی یافت نشد.</p>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- JavaScript for Slider Animations and Repeating Counters -->
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+
+    // 1. Grouped Sliding Elements on Scroll (Triggers all cards together)
+    const plansSection = document.getElementById('plans-section');
+
+    if (plansSection) {
+        const observerSlide = new IntersectionObserver((entries) => {
+            // When the plans section enters the screen
+            if (entries[0].isIntersecting) {
+                // Find all the animated cards inside this section
+                const cards = plansSection.querySelectorAll('.slide-in-left, .slide-in-right, .slide-in-bottom');
+
+                // Add the 'visible' class to all of them at the same time
+                cards.forEach(card => card.classList.add('visible'));
+
+                // Stop observing once the animation has played
+                observerSlide.disconnect();
+            }
+        }, { threshold: 0.15 }); // Triggers when 15% of the section is visible
+
+        observerSlide.observe(plansSection);
+    }
+
+    // 2. Repeating Number Counters
+    const counters = document.querySelectorAll('.counter-value');
+
+    const observerCount = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+        if (entry.isIntersecting) {
+
+            counters.forEach(counter => {
+                const target = +counter.getAttribute('data-target');
+                const duration = 2500;
+                let startTimestamp = null;
+
+                const step = (timestamp) => {
+                    if (!startTimestamp) startTimestamp = timestamp;
+
+                    const progress = Math.min((timestamp - startTimestamp) / duration, 1);
+
+                    const easeOutProgress = progress * (2 - progress);
+
+                    counter.innerText = Math.floor(easeOutProgress * target);
+
+                    if (progress < 1) {
+                        window.requestAnimationFrame(step);
+                    } else {
+                        counter.innerText = target; // Ensure it ends exactly on the target
+                    }
+                };
+
+                window.requestAnimationFrame(step);
+            });
+
+        }
+    });
+}, { threshold: 0.5 });
+
+    const counterSection = document.querySelector('.counters-section');
+    if (counterSection) {
+        observerCount.observe(counterSection);
+    }
+
+    // 3. Scroll Opacity for Hero Banner
+    const aboutHero = document.getElementById('aboutHero');
+
+    if (aboutHero) {
+        window.addEventListener('scroll', () => {
+            // Get how far we've scrolled down
+            const scrollY = window.scrollY;
+
+            // Determine where we want the opacity to reach 0
+            const fadeCompletePoint = 500;
+
+            // Calculate new opacity: 1 at top, 0 at fadeCompletePoint
+            let newOpacity = 1 - (scrollY / fadeCompletePoint);
+
+            // Prevent negative opacity or values above 1
+            newOpacity = Math.max(0, Math.min(1, newOpacity));
+
+            // Apply it directly to the container
+            aboutHero.style.opacity = newOpacity;
+        });
+    }
+});
+</script>
+{% endblock %}

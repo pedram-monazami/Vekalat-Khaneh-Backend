@@ -1,0 +1,218 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <!-- Ensure horizontal scaling is prevented -->
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+    <title>وکالت‌خانه شادمانی</title>
+    <link rel="icon" type="image/png" href="{% static 'img/logo-no-bg.png' %}">
+    <link rel="stylesheet" href="{% static 'css/bootstrap.rtl.min.css' %}">
+    <link rel="stylesheet" href="{% static 'css/all.min.css' %}">
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+
+    <style>
+        html, body {
+            overflow-x: clip;
+            width: 100%;
+        }
+        @media (max-width: 450px) {
+        /* Center the main title */
+        .mobile-footer-title {
+            text-align: center !important;
+        }
+
+        /* Convert the row to a stacked column */
+        .mobile-footer-row {
+            flex-direction: column !important;
+            align-items: center !important;
+            margin: 0 !important;
+        }
+
+        /* Force both columns to take 100% width and remove padding */
+        .mobile-footer-col {
+            width: 100% !important;
+            padding: 0 !important;
+            text-align: center !important;
+        }
+
+        /* Center the fast links */
+        .mobile-footer-col ul {
+            align-items: center !important;
+        }
+
+        /* Center the contact items (icon and text) */
+        .mobile-footer-col .footer-contact-item {
+            justify-content: center !important;
+            align-items: center !important;
+        }
+
+        /* Let the address take full width so it centers beautifully */
+        .mobile-footer-col .footer-contact-item .w-75 {
+                width: 100% !important;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Header / Navbar -->
+    <!-- Added py-1 py-lg-3 to make mobile header smaller in height but keep desktop tall -->
+    <nav class="navbar navbar-expand-lg navbar-custom sticky-top" id="mainNav">
+        <div class="container-fluid px-3 px-lg-5">
+            <!-- Logo -->
+            <a class="" href="{% url 'landing_page' %}">
+                <!-- Smaller logo on mobile, normal on desktop -->
+                <img src="{% static 'img/logo.jpg' %}" alt="لوگو" style="width: 70px; height: auto; object-fit: cover;">
+            </a>
+
+            <button class="navbar-toggler border-0 shadow-none px-2" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <i class="fa fa-bars text-navy fs-3"></i>
+            </button>
+
+            <!-- Links centered -->
+            <div class="collapse navbar-collapse justify-content-center" id="navbarNav">
+                <!--
+                   gap-2 for mobile (less space), gap-lg-5 for desktop (wide space)
+                   mt-3 for mobile (space above first item), mt-lg-0 for desktop
+                   pb-3 for mobile (padding at bottom of open menu)
+                -->
+                <ul class="navbar-nav gap-2 gap-lg-5 mt-3 mt-lg-0 pb-3 pb-lg-0 text-center text-lg-start">
+                    <li class="nav-item"><a class="nav-link" href="{% url 'landing_page' %}">صفحه اصلی</a></li>
+                    <li class="nav-item"><a class="nav-link" href="{% url 'about_page' %}">درباره ما</a></li>
+                    <li class="nav-item"><a class="nav-link" href="{% url 'contact_page' %}">ارتباط با ما</a></li>
+                    <!-- Show login inside menu ONLY on mobile -->
+                    <li class="nav-item d-lg-none mt-2"><a class="nav-link text-primary fw-bold" href="{% url 'login' %}">ورود کاربران</a></li>
+                </ul>
+            </div>
+
+            <!-- Login Button on Left (Desktop only) -->
+            <div class="d-none d-lg-block">
+                <a href="{% url 'login' %}" class="btn btn-outline-navy rounded-pill px-4" style="border-color: var(--primary-blue); color: var(--primary-blue); font-weight: 300;">
+                    ورود کاربران <i class="fa fa-user ms-2"></i>
+                </a>
+            </div>
+        </div>
+    </nav>
+
+    {% block global_messages %}
+    <div class="container mt-3">
+        {% if messages %}
+            {% for message in messages %}
+                <div class="alert alert-success alert-dismissible fade show shadow-sm text-center fw-bold" role="alert">
+                    <i class="fa fa-check-circle me-2"></i> {{ message }}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                </div>
+            {% endfor %}
+        {% endif %}
+    </div>
+    {% endblock %}
+    <main>
+        {% block content %}{% endblock %}
+    </main>
+
+    <!-- Floating Rounded Footer -->
+    <footer class="mt-5">
+        <div class="footer-floating-container">
+            <!-- Main Content Row -->
+            <div class="row">
+
+                <!-- RIGHT SIDE: Text and Links -->
+                <div class="col-sm-8 col-12 mb-2 mb-sm-0">
+                    <h4 class="text-white fw-bold mb-4 font-bold footer-title mobile-footer-title">وکالت‌خانه شادمانی</h4>
+
+                    <div class="row mobile-footer-row">
+                        <!-- Column 1: Fast Links -->
+                        <div class="col-4 pe-0 mb-4 mb-sm-0 mobile-footer-col">
+                            <ul class="list-unstyled d-flex flex-column gap-3">
+                                <li><a href="{% url 'about_page' %}">درباره ما</a></li>
+                                <li><a href="{% url 'landing_page' %}#plans-section">خدمات ما</a></li>
+                                <li><a href="{% url 'contact_page' %}">ارتباط با ما</a></li>
+                                <li><a href="{% url 'login' %}">ورود به کارتابل</a></li>
+                            </ul>
+                        </div>
+
+                        <!-- Column 2: Contact Info -->
+                        <div class="col-8 px-0 mobile-footer-col">
+                            <div class="footer-contact-item">
+                                <i class="fa fa-phone fa-lg"></i>
+                                <span dir="ltr">{{ site_settings.contact_phone|default:"09338989886" }}</span>
+                            </div>
+                            <div class="footer-contact-item">
+                                <i class="fa fa-envelope fa-lg"></i>
+                                <span>{{ site_settings.email|default:"info@shadmani.com" }}</span>
+                            </div>
+                            <div class="footer-contact-item align-items-start">
+                                <i class="fa fa-map-marker-alt fa-lg mt-1"></i>
+                                <span class="w-75" style="line-height: 1.5;">{{ site_settings.contact_address|default:"استان البرز ، هشتگرد ، مهستان بلوار معراج نبش خیابان سراج ساختمان بهشت طبقه اول واحد دو" }}</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- LEFT SIDE: Logo and Socials -->
+                <div class="col-sm-4 col-12 d-flex flex-column justify-content-start align-items-sm-end align-items-center">
+                    <!-- Logo -->
+                    <div class="text-center text-sm-end mb-2">
+                        <img src="{% static 'img/logo-no-bg.png' %}" alt="لوگو" width="250" class="rounded footer-logo" style="opacity: 1;">
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- Bottom Row: Copyrights & Developer -->
+            <div class="col text-center pt-3 mt-4" style="border-top: 1px solid rgba(255,255,255,0.1);">
+                <p class="small font-light mb-1 opacity-75">تمام حقوق این وبسایت متعلق به وکالت‌خانه شادمانی می‌باشد.</p>
+                <p class="small font-light m-0 opacity-50" dir="ltr">
+                    Developed by
+                    <a href="https://www.mrwebino.com" target="_blank" rel="noopener noreferrer" class="text-primary text-decoration-none">
+                        MrWebino
+                    </a>
+                </p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Keep Floating Support unchanged here -->
+    <div class="floating-support">
+        <div class="support-menu" id="supportMenu">
+            <!-- Telegram -->
+            <a href="https://t.me/{{ site_settings.telegram_id|default:'' }}" target="_blank" class="support-item">
+                <i class="fab fa-telegram text-primary"></i> پشتیبانی تلگرام
+            </a>
+            <!-- WhatsApp -->
+            <a href="https://wa.me/{{ site_settings.whatsapp_number|default:'' }}" target="_blank" class="support-item">
+                <i class="fab fa-whatsapp text-success"></i> پشتیبانی واتساپ
+            </a>
+            <!-- Bale -->
+            <a href="https://ble.ir/{{ site_settings.bale_id|default:'' }}" target="_blank" class="support-item d-flex align-items-center">
+                <img src="{% static 'img/bale_logo.png' %}" alt="بله" style="width: 18px; height: 18px; margin-left: 10px;"> پشتیبانی بله
+            </a>
+            <!-- FAQ -->
+            <a href="{% url 'landing_page' %}#faq-section" class="support-item">
+                <i class="fa fa-question-circle text-warning"></i> سوالات متداول
+            </a>
+            <!-- Contact Us -->
+            <a href="{% url 'contact_page' %}" class="support-item">
+                <i class="fa fa-envelope" style="color: #6c757d;"></i> ارتباط با ما
+            </a>
+        </div>
+        <button class="support-btn" id="supportBtn">
+            <i class="fa fa-headset"></i>
+        </button>
+    </div>
+
+    <script src="{% static 'js/bootstrap.bundle.min.js' %}"></script>
+    <script src="{% static 'js/main.js' %}"></script>
+    <script>
+        // Header Shrink Animation
+        window.addEventListener('scroll', function() {
+            var nav = document.getElementById('mainNav');
+            if (window.scrollY > 50) {
+                nav.classList.add('navbar-shrink');
+            } else {
+                nav.classList.remove('navbar-shrink');
+            }
+        });
+    </script>
+</body>
+</html>

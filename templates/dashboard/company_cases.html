@@ -1,0 +1,107 @@
+<!-- templates/dashboard/company_cases.html -->
+{% extends 'base_dashboard.html' %}
+{% load static %}
+
+{% block content %}
+<!-- Page Header -->
+<div class="d-flex flex-sm-row flex-column  justify-content-between align-items-center mb-4 border-bottom pb-3">
+    <h4 class="fw-bold text-primary-theme m-0"><i class="fa fa-folder-open me-2"></i> پرونده‌های من</h4>
+
+    <!-- Show their current plan as a badge -->
+    <div>
+        <span class="text-muted small me-2 d-none d-sm-inline">طرح فعلی شما:</span>
+        {% if user.purchased_plan == 'gold' %}
+            <span class="badge rounded-pill fs-6 px-3 py-2 shadow-sm mt-3 mt-sm-0" style="background: linear-gradient(135deg, #BF953F, #FCF6BA); color: #5a3c00; border: 1px solid #B38728;">طرح طلایی</span>
+        {% elif user.purchased_plan == 'silver' %}
+            <span class="badge rounded-pill fs-6 px-3 py-2 shadow-sm mt-3 mt-sm-0" style="background: linear-gradient(135deg, #8c8c8c, #e6e6e6); color: #333333; border: 1px solid #8c8c8c;">طرح نقره‌ای</span>
+        {% elif user.purchased_plan == 'bronze' %}
+            <span class="badge rounded-pill fs-6 px-3 py-2 shadow-sm mt-3 mt-sm-0" style="background: linear-gradient(135deg, #cd7f32, #ffcba4); color: #5a2e00; border: 1px solid #cd7f32;">طرح برنزی</span>
+        {% else %}
+            <span class="badge bg-light text-muted border rounded-pill px-3 py-2 mt-3 mt-sm-0">بدون طرح</span>
+        {% endif %}
+    </div>
+</div>
+
+<!-- Cases Table -->
+<div class="card shadow-sm border-0 rounded-4">
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0 border-0 text-nowrap">
+                <thead class="table-light">
+                    <tr>
+                        <th class="ps-4" style="min-width: 150px;">نام پرونده</th>
+                        <th style="min-width: 120px;">دسته‌بندی</th>
+                        <th style="min-width: 140px;">شماره پرونده</th>
+                        <th style="min-width: 120px;">نام وکیل</th>
+                        <th class="text-center pe-4" style="min-width: 120px;">جزئیات و مدارک</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for case in cases %}
+                    <tr>
+                        <td class="ps-4 fw-bold text-primary-theme">{{ case.name }}</td>
+                        <td><span class="badge bg-secondary bg-opacity-10 text-dark border border-secondary border-opacity-25">{{ case.category.name }}</span></td>
+                        <td dir="ltr" class="text-start text-muted">{{ case.case_number }}</td>
+                        <td>{{ case.lawyer_name|default:"در حال تخصیص" }}</td>
+                        <td class="text-center pe-4">
+                            <button class="btn btn-sm btn-outline-navy rounded-pill px-3 shadow-sm" data-bs-toggle="modal" data-bs-target="#viewModal{{ case.id }}" title="مشاهده جزئیات">
+                                <i class="fa fa-eye me-1"></i> مشاهده پرونده
+                            </button>
+                        </td>
+                    </tr>
+
+                    <!-- Modal: View Case Details (Read Only for Company) -->
+                    <div class="modal fade" id="viewModal{{ case.id }}" tabindex="-1">
+                        <div class="modal-dialog modal-lg modal-dialog-centered">
+                            <div class="modal-content border-0 shadow">
+                                <div class="modal-header bg-white border-bottom">
+                                    <h5 class="modal-title fw-bold text-primary-theme"><i class="fa fa-gavel me-2"></i> جزئیات پرونده: {{ case.name }}</h5>
+                                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                                </div>
+                                <div class="modal-body p-4">
+                                    <h6 class="fw-bold text-primary-theme mb-2"><i class="fa fa-chart-line me-1"></i>نمایش روند پرونده ها:</h6>
+                                    <p class="text-muted bg-light p-3 rounded border">{{ case.case_trend|default:"هنوز گزارشی ثبت نشده است." }}</p>
+
+                                    <h6 class="fw-bold mt-4 text-primary-theme mb-2"><i class="fa fa-tasks me-1"></i>اقدامات صورت گرفته توسط وکیل:</h6>
+                                    <p class="text-muted bg-light p-3 rounded border">{{ case.actions_taken|default:"اقدامی ثبت نشده است." }}</p>
+
+                                    <!-- PDF Downloads List -->
+                                    <h6 class="fw-bold mt-4 text-primary-theme mb-2"><i class="fa fa-file-pdf me-1"></i>لوایح و مدارک ضمیمه:</h6>
+                                    {% if case.files.all %}
+                                        <div class="list-group list-group-flush border rounded">
+                                        {% for file_obj in case.files.all %}
+                                            <div class="list-group-item d-flex justify-content-between align-items-center bg-light">
+                                                <span class="text-truncate text-dark fw-bold" style="max-width: 70%;" dir="ltr">
+                                                    <i class="fa fa-file-pdf text-danger me-2"></i>{{ file_obj.filename|default:file_obj.file.name }}
+                                                </span>
+                                                <a href="{{ file_obj.file.url }}" target="_blank" download class="btn btn-sm btn-primary rounded-pill px-3 shadow-sm">
+                                                    <i class="fa fa-download me-1"></i> دانلود
+                                                </a>
+                                            </div>
+                                        {% endfor %}
+                                        </div>
+                                    {% else %}
+                                        <p class="text-muted small bg-light p-3 rounded border">تاکنون فایلی ضمیمه این پرونده نشده است.</p>
+                                    {% endif %}
+                                </div>
+                                <div class="modal-footer bg-light border-0">
+                                    <button type="button" class="btn btn-secondary rounded-pill px-4" data-bs-dismiss="modal">بستن</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    {% empty %}
+                    <tr>
+                        <td colspan="5" class="text-center text-muted py-5">
+                            <i class="fa fa-folder-open fa-3x mb-3 d-block text-light"></i>
+                            <h5 class="text-muted">پرونده‌ای یافت نشد</h5>
+                            <p class="mb-0 small">هنوز هیچ پرونده‌ای به حساب کاربری شما متصل نشده است.</p>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,282 @@
+<!-- templates/base_dashboard.html -->
+{% load static %}
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>پنل کاربری - وکالت‌خانه شادمانی</title>
+    <link rel="icon" type="image/png" href="{% static 'img/logo-no-bg.png' %}">
+    <link rel="stylesheet" href="{% static 'css/bootstrap.rtl.min.css' %}">
+    <link rel="stylesheet" href="{% static 'css/all.min.css' %}">
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+    <style>
+        body { background-color: #f8f9fa; overflow-x: hidden; }
+
+        /* Wrapper & Layout */
+        #wrapper { display: flex; width: 100%; align-items: stretch; position: relative; }
+
+        /* Sidebar Styles */
+        #sidebar {
+            min-width: 260px;
+            max-width: 260px;
+            background-color: var(--primary-navy, #0B132B);
+            color: #ffffff;
+            transition: all 0.3s ease;
+            min-height: 100vh;
+            border-left: 1px solid rgba(0,0,0,0.1);
+            height: 100vh;
+            position: sticky;
+            top: 0;
+            overflow-y: auto;
+            z-index: 1050; /* Ensure it stays above content when overlapping */
+        }
+
+        /* Sidebar Nav Links */
+        .sidebar-nav-link {
+            display: block;
+            padding: 20px 20px;
+            color: #ffffff;
+            text-decoration: none;
+            font-weight: 500;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            transition: all 0.2s;
+        }
+
+        .sidebar-nav-link i {
+            width: 25px;
+            text-align: center;
+            margin-left: 10px;
+        }
+
+        .sidebar-nav-link:hover {
+            background-color: #ffffff;
+            color: var(--primary-navy, #0B132B);
+        }
+
+        /* Main Content */
+        #page-content {
+            width: 100%;
+            transition: all 0.3s ease;
+            min-width: 0; /* Prevents flex blowout on mobile */
+        }
+
+        /* Top Navbar */
+        .navbar-minimal {
+            background-color: #ffffff;
+            border-bottom: 1px solid #eaeaea;
+        }
+        .btn-outline-navy { border: 1px solid #0B132B; color: #0B132B; }
+        .btn-outline-navy:hover { background-color: #0B132B; color: #ffffff; }
+
+        /* Responsive Sidebar Toggling */
+
+        /* Desktop (>= 992px): Open by default, collapse class pushes it left */
+        @media (min-width: 992px) {
+            #sidebar.collapsed {
+                margin-right: -260px;
+            }
+        }
+
+        /* Mobile (< 992px): Hidden by default, absolute positioned to slide over content */
+        @media (max-width: 991.98px) {
+            #sidebar {
+                position: fixed;
+                top: 0;
+                right: -260px; /* Hidden off-screen to the right (RTL) */
+                height: 100vh;
+                box-shadow: -5px 0 15px rgba(0,0,0,0.2);
+            }
+            #sidebar.show {
+                right: 0; /* Slides into view */
+            }
+            /* Optional overlay backdrop when sidebar is open on mobile */
+            .sidebar-backdrop {
+                position: fixed;
+                top: 0;
+                left: 0;
+                width: 100vw;
+                height: 100vh;
+                background-color: rgba(0,0,0,0.5);
+                z-index: 1040;
+                display: none;
+            }
+            .sidebar-backdrop.show {
+                display: block;
+            }
+        }
+        .modal.show .modal-dialog {
+            transform: none !important;
+        }
+        /* Floating Support Button */
+        .floating-support-btn {
+            position: fixed; bottom: 30px; left: 30px; /* moved to left for RTL dashboards */
+            width: 60px; height: 60px; border-radius: 50%; display: flex; align-items: center; justify-content: center;
+            font-size: 26px; box-shadow: 0 4px 15px rgba(0,0,0,0.15); z-index: 1000;
+            transition: transform 0.3s ease;
+        }
+        .floating-support-btn:hover { transform: scale(1.1); color: white; }
+
+        .user-info {
+            display: none;
+        }
+        @media (min-width: 350px) {
+            .user-info {
+                display: flex;
+                flex-direction: row;
+                justify-content: center;
+                align-items: center;
+            }
+        }
+
+    </style>
+</head>
+<body>
+    <!-- Overlay backdrop for mobile -->
+    <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+
+    <div id="wrapper">
+        <!-- SIDEBAR -->
+        <nav id="sidebar" class="shadow-sm">
+            <div class="p-2 pb-4 text-center border-bottom border-secondary d-flex flex-column align-items-center justify-content-center">
+                <!-- Added a close button for mobile inside the sidebar header -->
+                <button class="btn btn-sm btn-outline-light d-lg-none position-absolute top-0 start-0 m-2 border-0" id="closeSidebarBtn">
+                    <i class="fa fa-times fa-lg"></i>
+                </button>
+
+                <img src="{% static 'img/logo-no-bg.png' %}" alt="لوگو" width="150">
+                <h6 class="fw-bold mb-0 text-white">وکالت‌خانه شادمانی</h6>
+            </div>
+
+            <div class="list-group list-group-flush">
+                <!-- Flat list of allowed links -->
+                {% if user.role == 'admin' or user.role == 'assistant' %}
+                    <a href="{% url 'admin_profile' %}" class="sidebar-nav-link">
+                        <i class="fa fa-user-edit"></i> پروفایل کاربری
+                    </a>
+
+                    <a href="{% url 'dashboard_home' %}" class="sidebar-nav-link">
+                        <i class="fa fa-folder-open"></i> داشبورد و پرونده‌ها
+                    </a>
+                    <a href="{% url 'manage_companies' %}" class="sidebar-nav-link">
+                        <i class="fa fa-building"></i> شرکت‌های موکل
+                    </a>
+                    <a href="{% url 'manage_messages' %}" class="sidebar-nav-link d-flex justify-content-between align-items-center">
+                        <div><i class="fa fa-envelope"></i> پیام‌های دریافتی</div>
+                        {% if unread_messages_count %}
+                            <span class="badge bg-danger rounded-pill">{{ unread_messages_count }}</span>
+                        {% endif %}
+                    </a>
+                    <a href="{% url 'recycle_bin' %}" class="sidebar-nav-link">
+                        <i class="fa fa-trash"></i> زباله‌دان
+                    </a>
+
+                    {% if user.role == 'admin' %}
+                        <a href="{% url 'manage_assistants' %}" class="sidebar-nav-link">
+                            <i class="fa fa-users"></i> مدیریت منشی‌ها
+                        </a>
+                        <a href="{% url 'ai_chat_view' %}" class="sidebar-nav-link">
+                            <i class="fa fa-robot"></i> چت هوش مصنوعی
+                        </a>
+                        <a href="{% url 'manage_faqs' %}" class="sidebar-nav-link">
+                            <i class="fa fa-question-circle"></i> سوالات متداول
+                        </a>
+                        <a href="{% url 'site_settings_view' %}" class="sidebar-nav-link">
+                            <i class="fa fa-cog"></i> تنظیمات سایت
+                        </a>
+                        <a href="{% url 'backup_restore_view' %}" class="sidebar-nav-link">
+                            <i class="fa fa-database"></i> پشتیبان‌گیری
+                        </a>
+                    {% endif %}
+
+                {% elif user.role == 'company' %}
+                    <a href="{% url 'company_dashboard' %}" class="sidebar-nav-link">
+                        <i class="fa fa-chart-pie"></i> پرونده‌های من
+                    </a>
+                    <a href="{% url 'company_profile' %}" class="sidebar-nav-link">
+                        <i class="fa fa-user-edit"></i> پروفایل کاربری
+                    </a>
+                {% endif %}
+            </div>
+        </nav>
+
+        <!-- MAIN CONTENT -->
+        <div id="page-content">
+
+            <!-- Minimal Top Navbar -->
+            <nav class="navbar navbar-minimal sticky-top shadow-sm px-3 py-2">
+                <div class="d-flex align-items-center">
+                    <!-- Hamburger Menu Button -->
+                    <button class="btn btn-light bg-transparent border-0 me-2" id="sidebarToggle" type="button">
+                        <i class="fa fa-bars fa-lg text-primary-theme"></i>
+                    </button>
+                </div>
+
+                <div class="d-flex align-items-center">
+
+                    <a href="{% if user.role == 'company' %}{% url 'company_profile' %}{% else %}{% url 'admin_profile' %}{% endif %}"
+                       class="text-decoration-none text-primary-theme me-2 user-info">
+                        <i class="fa fs-5 fa-user-circle mx-1"></i>
+                        <strong>{{ user.get_full_name|default:user.username }}</strong>
+                    </a>
+
+                    <a href="{% url 'logout' %}" class="btn btn-sm btn-outline-navy rounded-pill px-3 shadow-sm">
+                        خروج <i class="fa fa-sign-out-alt ms-1"></i>
+                    </a>
+                </div>
+            </nav>
+
+            <!-- Alerts / Messages -->
+            <div class="container-fluid px-4 mt-3">
+                {% if messages %}
+                    {% for message in messages %}
+                        <div class="alert alert-{{ message.tags }} alert-dismissible fade show shadow-sm border-0" role="alert">
+                            {{ message }}
+                            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                        </div>
+                    {% endfor %}
+                {% endif %}
+            </div>
+
+            <!-- Block Content -->
+            <div class="container-fluid px-4 py-2">
+                {% block content %}{% endblock %}
+            </div>
+        </div>
+    </div>
+
+    <script src="{% static 'js/bootstrap.bundle.min.js' %}"></script>
+
+    <!-- Sidebar Toggle Logic -->
+    <script>
+        const sidebarToggle = document.getElementById('sidebarToggle');
+        const closeSidebarBtn = document.getElementById('closeSidebarBtn');
+        const sidebar = document.getElementById('sidebar');
+        const backdrop = document.getElementById('sidebarBackdrop');
+
+        function toggleSidebar() {
+            if (window.innerWidth >= 992) {
+                // Desktop: toggle "collapsed" class
+                sidebar.classList.toggle('collapsed');
+            } else {
+                // Mobile: toggle "show" class and backdrop
+                sidebar.classList.toggle('show');
+                backdrop.classList.toggle('show');
+            }
+        }
+
+        // Open/Close on hamburger click
+        sidebarToggle.addEventListener('click', toggleSidebar);
+
+        // Close on 'X' button inside mobile menu
+        if (closeSidebarBtn) {
+            closeSidebarBtn.addEventListener('click', toggleSidebar);
+        }
+
+        // Close when clicking outside the sidebar on mobile
+        backdrop.addEventListener('click', toggleSidebar);
+    </script>
+
+    {% block scripts %}{% endblock %}
+</body>
+</html>

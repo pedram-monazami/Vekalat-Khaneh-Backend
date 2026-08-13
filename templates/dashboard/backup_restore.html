@@ -1,0 +1,47 @@
+{% extends 'base_dashboard.html' %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="row justify-content-center">
+        <div class="col-md-8 col-lg-7">
+
+            <div class="card shadow-sm border-danger">
+                <div class="card-header bg-white border-bottom pb-2 pt-3">
+                    <h5 class="card-title mb-0 text-danger">
+                        <i class="fa fa-database me-2"></i> پشتیبان‌گیری و بازیابی دیتابیس
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <p class="text-muted">در این بخش می‌توانید از کل اطلاعات سیستم (پایگاه داده) یک نسخه پشتیبان دریافت کرده و یا در صورت نیاز فایل دیتابیس قبلی را بازگردانی کنید. توجه داشته باشید این بخش فقط شامل اطلاعات متنی است و فایل‌های آپلود شده (مدارک پرونده‌ها) را شامل نمی‌شود.</p>
+                    
+                    <!-- EXPORT BUTTON -->
+                    <div class="mb-4 mt-4 d-grid">
+                        <a href="{% url 'export_database' %}" class="btn btn-outline-success py-2">
+                            <i class="fa fa-download me-1"></i> دانلود فایل پشتیبان دیتابیس (db.sqlite3)
+                        </a>
+                    </div>
+
+                    <hr class="my-4">
+
+                    <!-- IMPORT FORM -->
+                    <form method="POST" action="{% url 'import_database' %}" enctype="multipart/form-data">
+                        {% csrf_token %}
+                        <label class="form-label fw-bold">بازیابی دیتابیس:</label>
+                        <div class="input-group mb-2" dir="rtl">
+                            <button type="submit" class="btn btn-danger px-4" 
+                                    onclick="return confirm('هشدار بسیار مهم:\nدیتابیس فعلی کاملاً حذف و با فایل جدید جایگزین می‌شود. آیا از این کار کاملا مطمئن هستید؟')">
+                                <i class="fa fa-upload me-1"></i> جایگذاری
+                            </button>
+                            <input type="file" name="db_file" class="form-control" accept=".sqlite3" required dir="rtl">
+                        </div>
+                        <div class="form-text text-danger small">
+                            <i class="fa fa-exclamation-triangle"></i> هشدار خطر: آپلود فایل جدید، تمام اطلاعات فعلی سیستم را پاک کرده و سایت را به زمان فایل آپلودی برمی‌گرداند.
+                        </div>
+                    </form>
+                </div>
+            </div>
+            
+        </div>
+    </div>
+</div>
+{% endblock %}

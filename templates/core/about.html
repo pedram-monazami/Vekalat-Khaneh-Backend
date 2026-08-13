@@ -1,0 +1,278 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+<style>
+
+    /* Floating Hero Banner Container */
+    .about-hero-container {
+        position: relative;
+        margin: 2rem auto 5rem auto;
+        width: 95%;
+        max-width: 1400px;
+        min-height: 60vh;
+        border-radius: 1.5rem;
+        overflow: hidden;
+        box-shadow: 0 15px 40px rgba(16, 25, 56, 0.2);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        opacity: 1;
+    }
+
+    .about-hero-bg {
+        position: absolute;
+        top: 0; left: 0; right: 0; bottom: 0;
+        background-size: cover;
+        background-position: center;
+        background-attachment: fixed;
+        z-index: 1;
+    }
+
+    .about-overlay {
+        position: absolute;
+        top: 0; left: 0; right: 0; bottom: 0;
+        /* A slightly more vibrant blue overlay to match your image */
+        background-color: rgba(30, 50, 84, 0.75); /* Adjusted opacity for blur visibility */
+        backdrop-filter: blur(5px); /* Adds a subtle blur to the background image */
+        -webkit-backdrop-filter: blur(4px); /* Safari support */
+        z-index: 2;
+    }
+
+    .about-hero-content {
+        position: relative;
+        z-index: 3;
+        text-align: center;
+        padding: 2rem;
+        width: 100%;
+    }
+
+    /* Base styling for SHADMANI GROUP text (Mobile first: < 768px) */
+    .brand-title-container {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .brand-word {
+        color: white;
+        font-weight: 300; /* font-light equivalent */
+        letter-spacing: 6px; /* Lower spacing for small screens */
+        margin-bottom: 0.5rem;
+    }
+
+    /* Medium screens (768px to 991px): Still two lines, but wider spacing */
+    @media (min-width: 768px) {
+        .brand-word {
+            letter-spacing: 12px;
+        }
+    }
+
+    /* Large screens (>= 992px): Single line layout */
+    @media (min-width: 992px) {
+        .brand-title-container {
+            flex-direction: row-reverse;
+        }
+        .brand-word {
+            margin-bottom: 0;
+        }
+        /* Add a space between the words when on the same line */
+        .brand-word:first-child::after {
+            content: "\00a0"; /* Non-breaking space */
+            padding-right: 15px; /* Adjust visual space between words */
+        }
+    }
+
+    /* Core Values Cards (Keep your previous styles here) */
+    .value-card {
+        transition: transform 0.3s ease;
+        border: 1px solid rgba(30, 50, 84, 0.05);
+    }
+    .value-card:hover {
+        transform: translateY(-8px);
+        box-shadow: 0 15px 30px rgba(30, 50, 84, 0.1) !important;
+        border-color: var(--crystal-blue);
+    }
+    .about-text-content { line-height: 2; font-size: 1.05rem; color: #4a5568; }
+</style>
+
+<!-- 1. Full-Width Hero Banner with dynamic background image -->
+<!-- 1. Full-Width Hero Banner with dynamic background image -->
+<section id="aboutHero" class="about-hero-container">
+    <div class="about-hero-bg" {% if site_settings.about_page_image %}style="background-image: url('{{ site_settings.about_page_image.url }}');"{% endif %}></div>
+    <div class="about-overlay"></div>
+    <div class="about-hero-content">
+        <h1 class="fw-bold text-white mb-3" style="font-size: 2.5rem;">وکالت‌خانه شادمانی</h1>
+        <p class="text-white-50 font-light mb-5 fs-5">همراه مطمئن شما در مسیر توسعه تجارت و قانون</p>
+        <div class="brand-title-container">
+            <h2 class="brand-word ms-lg-5">S H A D M A N I</h2>
+            <h2 class="brand-word">G R O U P</h2>
+        </div>
+    </div>
+</section>
+
+<!-- 2. Main Story Text (Dynamic from site_settings) -->
+<section class="py-5">
+    <div class="container px-3 px-md-4">
+        <div class="row justify-content-center">
+            <div class="col-lg-10">
+                <div class="text-center mb-5">
+                    <h2 class="fw-bold text-navy">درباره ما</h2>
+                </div>
+
+                <div class="about-text-content text-justify font-light">
+                    {% if site_settings.about_page_text %}
+                        {{ site_settings.about_page_text|linebreaksbr }}
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+
+<!-- 4. Counters Section (Reused from landing page for consistency) -->
+<section class="py-5 counters-section">
+    <div class="container py-3">
+        <div class="text-center mb-4">
+            <i class="fa fa-leaf text-accent fa-2x mb-3"></i>
+            <h4 class="fw-bold text-navy">اعتماد شما پایه‌گذار موفقیت ما در مسیر پیشرفت است.</h4>
+        </div>
+        <div class="row text-center mt-5">
+            <div class="col-3">
+                <h2 class="fw-bold text-navy counter-value mb-1" data-target="{{ site_settings.number_of_cases|default:74 }}">0</h2>
+                <p class="text-navy small mb-0 font-light">ارزیابی انجام شده</p>
+            </div>
+            <div class="col-3 border-start border-secondary">
+                <h2 class="fw-bold text-navy counter-value mb-1" data-target="{{ site_settings.legal_consultations|default:74 }}">0</h2>
+                <p class="text-navy small mb-0 font-light">مشاوره تخصصی</p>
+            </div>
+            <div class="col-3 border-start border-secondary">
+                <h2 class="fw-bold text-navy counter-value mb-1" data-target="{{ site_settings.successful_cases|default:74 }}">0</h2>
+                <p class="text-navy small mb-0 font-light">پرونده موفق</p>
+            </div>
+            <div class="col-3 border-start border-secondary">
+                <h2 class="fw-bold text-navy mb-1"><span class="counter-value" data-target="{{ site_settings.client_satisfaction|default:100 }}">0</span>%</h2>
+                <p class="text-navy small mb-0 font-light">رضایت موکلین</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- 3. Core Values -->
+<section class="py-5 mb-5">
+    <div class="container py-4">
+        <div class="row text-center g-4 justify-content-center">
+            <div class="col-md-4 col-lg-3">
+                <div class="bg-white p-4 rounded-4 shadow-sm h-100 value-card">
+                    <div class="mb-4 text-center">
+                        <div class="d-inline-flex align-items-center justify-content-center rounded-circle" style="width: 70px; height: 70px;;">
+                            <i class="fa fa-balance-scale fa-2x text-navy"></i>
+                        </div>
+                    </div>
+                    <h5 class="fw-bold mb-3 text-navy font-medium">عدالت و انصاف</h5>
+                    <p class="text-muted mb-0 font-light" style="font-size: 0.9rem; line-height: 1.8;">
+                        تلاش مستمر برای احقاق حقوق موکلین در چارچوب قانون و اخلاق حرفه‌ای.
+                    </p>
+                </div>
+            </div>
+
+            <div class="col-md-4 col-lg-3">
+                <div class="bg-white p-4 rounded-4 shadow-sm h-100 value-card">
+                    <div class="mb-4 text-center">
+                        <div class="d-inline-flex align-items-center justify-content-center rounded-circle" style="width: 70px; height: 70px;;">
+                            <i class="fa fa-shield-alt fa-2x text-navy"></i>
+                        </div>
+                    </div>
+                    <h5 class="fw-bold mb-3 text-navy font-medium">حفظ حریم خصوصی</h5>
+                    <p class="text-muted mb-0 font-light" style="font-size: 0.9rem; line-height: 1.8;">
+                        تضمین بالاترین سطح امنیت و رازداری در خصوص اطلاعات و پرونده‌های شما.
+                    </p>
+                </div>
+            </div>
+
+            <div class="col-md-4 col-lg-3">
+                <div class="bg-white p-4 rounded-4 shadow-sm h-100 value-card">
+                    <div class="mb-4 text-center">
+                        <div class="d-inline-flex align-items-center justify-content-center rounded-circle" style="width: 70px; height: 70px;;">
+                            <i class="fa fa-clock fa-2x text-navy"></i>
+                        </div>
+                    </div>
+                    <h5 class="fw-bold mb-3 text-navy font-medium">پاسخگویی سریع</h5>
+                    <p class="text-muted mb-0 font-light" style="font-size: 0.9rem; line-height: 1.8;">
+                        پیگیری مداوم پرونده‌ها و ارائه گزارش‌های منظم به موکلین گرامی.
+                    </p>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</section>
+
+<!-- Script to handle the counters specifically for the About Page -->
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+// 3. Scroll Opacity for Hero Banner
+    const aboutHero = document.getElementById('aboutHero');
+
+    if (aboutHero) {
+        window.addEventListener('scroll', () => {
+            // Get how far we've scrolled down
+            const scrollY = window.scrollY;
+
+            // Determine where we want the opacity to reach 0 (e.g., 500px down)
+            const fadeCompletePoint = 500;
+
+            // Calculate new opacity: 1 at top, 0 at fadeCompletePoint
+            let newOpacity = 1 - (scrollY / fadeCompletePoint);
+
+            // Prevent negative opacity or values above 1
+            newOpacity = Math.max(0, Math.min(1, newOpacity));
+
+            // Apply it directly to the container
+            aboutHero.style.opacity = newOpacity;
+        });
+    }
+    const counters = document.querySelectorAll('.counter-value');
+
+const observerCount = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+        if (entry.isIntersecting) {
+
+            counters.forEach(counter => {
+                const target = +counter.getAttribute('data-target');
+                const duration = 2500;
+                let startTimestamp = null;
+
+                const step = (timestamp) => {
+                    if (!startTimestamp) startTimestamp = timestamp;
+
+                    const progress = Math.min((timestamp - startTimestamp) / duration, 1);
+
+                    const easeOutProgress = progress * (2 - progress);
+
+                    counter.innerText = Math.floor(easeOutProgress * target);
+
+                    if (progress < 1) {
+                        window.requestAnimationFrame(step);
+                    } else {
+                        counter.innerText = target; // Ensure it ends exactly on the target
+                    }
+                };
+
+                window.requestAnimationFrame(step);
+            });
+
+        }
+    });
+}, { threshold: 0.5 });
+
+
+    const counterSection = document.querySelector('.counters-section');
+    if (counterSection) {
+        observerCount.observe(counterSection);
+    }
+});
+</script>
+{% endblock %}

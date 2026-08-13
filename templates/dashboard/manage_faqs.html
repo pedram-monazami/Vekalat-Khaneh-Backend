@@ -1,0 +1,102 @@
+<!-- templates/dashboard/manage_faqs.html -->
+{% extends 'base_dashboard.html' %}
+
+{% block content %}
+<div class="d-flex flex-column flex-md-row justify-content-between align-items-center mb-4">
+    <h3 class="fw-bold text-dark"><i class="fa fa-question-circle text-primary-theme me-2"></i> مدیریت سوالات متداول (FAQ)</h3>
+    <button class="btn btn-theme shadow-sm mt-3 mt-md-0" data-bs-toggle="modal" data-bs-target="#addFaqModal">
+        <i class="fa fa-plus me-1"></i> افزودن سوال جدید
+    </button>
+</div>
+
+<div class="card border-0 shadow-sm rounded-4 overflow-hidden">
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th style="width: 25%; min-width: 150px">سوال</th>
+                        <th style="width: 55%; min-widht: 300px">پاسخ</th>
+                        <th class="text-center" style="width: 15%; min-width: 100px">عملیات</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for faq in faqs %}
+                    <tr>
+                        <td class="fw-bold text-primary-theme text-truncate">{{ faq.question }}</td>
+                        <td class="text-muted small text-truncate" style="max-width: 300px;">{{ faq.answer }}</td>
+                        <td class="text-center">
+                            <button class="btn btn-sm btn-light rounded-circle text-warning shadow-sm me-1" data-bs-toggle="modal" data-bs-target="#editFaqModal{{ faq.id }}" title="ویرایش">
+                                <i class="fa fa-edit"></i>
+                            </button>
+                            <a href="{% url 'delete_faq' faq.id %}" class="btn btn-sm btn-light rounded-circle text-danger shadow-sm" title="حذف" onclick="return confirm('آیا از حذف این سوال اطمینان دارید؟')">
+                                <i class="fa fa-trash"></i>
+                            </a>
+                        </td>
+                    </tr>
+
+                    <!-- Edit FAQ Modal -->
+                    <div class="modal fade" id="editFaqModal{{ faq.id }}" tabindex="-1">
+                        <div class="modal-dialog modal-lg">
+                            <div class="modal-content">
+                                <form method="post" action="{% url 'edit_faq' faq.id %}">
+                                    {% csrf_token %}
+                                    <div class="modal-header bg-warning text-dark">
+                                        <h5 class="modal-title">ویرایش سوال متداول</h5>
+                                        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                                    </div>
+                                    <div class="modal-body row g-3 text-start">
+                                        <div class="col-12">
+                                            <label class="form-label fw-bold">سوال</label>
+                                            <input type="text" name="question" class="form-control" value="{{ faq.question }}" required>
+                                        </div>
+                                        <div class="col-12">
+                                            <label class="form-label fw-bold">پاسخ</label>
+                                            <textarea name="answer" class="form-control" rows="5" required>{{ faq.answer }}</textarea>
+                                        </div>
+                                    </div>
+                                    <div class="modal-footer border-0">
+                                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">انصراف</button>
+                                        <button type="submit" class="btn btn-warning">ذخیره تغییرات</button>
+                                    </div>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                    {% empty %}
+                    <tr>
+                        <td colspan="3" class="text-center py-4 text-muted">هیچ سوال متداولی ثبت نشده است.</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<!-- Add FAQ Modal -->
+<div class="modal fade" id="addFaqModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <form method="post" action="{% url 'add_faq' %}">
+                {% csrf_token %}
+                <div class="modal-header bg-primary-theme text-white">
+                    <h5 class="modal-title">افزودن سوال متداول جدید</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body row g-3 text-start">
+                    {% for field in form %}
+                        <div class="col-12">
+                            <label class="form-label fw-bold">{{ field.label }}</label>
+                            {{ field }}
+                        </div>
+                    {% endfor %}
+                </div>
+                <div class="modal-footer border-0">
+                    <button type="submit" class="btn btn-theme">ذخیره و ایجاد</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

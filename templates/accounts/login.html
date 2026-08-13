@@ -1,0 +1,101 @@
+<!-- templates/accounts/login.html -->
+{% extends 'base.html' %}
+{% load static %}
+{% block global_messages %}{% endblock %}
+{% block content %}
+<div class="container py-5 my-5">
+    <div class="row justify-content-center align-items-center" style="min-height: 50vh;">
+        <div class="col-md-6 col-lg-5">
+            <div class="card border-0 shadow-lg rounded-5 overflow-hidden">
+
+                <!-- Card Header -->
+                <div class="card-header bg-navy text-white text-center py-5 border-0">
+<!--                    <img src="{% static 'img/logo.jpg' %}" alt="لوگو" width="150" class="rounded-circle mb-3 border border-3 border-white shadow-sm">-->
+                    <h4 class="fw-bold fs-2 text-white mb-0">ورود به پنل کاربری</h4>
+                </div>
+
+                <!-- Card Body -->
+                <div class="card-body p-4 p-md-5 bg-white">
+
+                    <!-- Display Error Messages -->
+                    {% if messages %}
+                        {% for message in messages %}
+                            <div class="alert alert-danger text-center shadow-sm" role="alert">
+                                <i class="fa fa-exclamation-triangle me-2"></i> {{ message }}
+                            </div>
+                        {% endfor %}
+                    {% endif %}
+
+                    <!-- Login Form -->
+                    <form method="post" action="{% url 'login' %}">
+                        {% csrf_token %}
+
+                        <div class="mb-4">
+                            <label for="{{ form.username.id_for_label }}" class="form-label text-muted fw-bold">
+                                <i class="fa fa-user me-1"></i> نام کاربری
+                            </label>
+                            {{ form.username }}
+                        </div>
+
+                        <div class="mb-4">
+                            <label for="{{ form.password.id_for_label }}" class="form-label text-muted fw-bold">
+                                <i class="fa fa-lock me-1"></i> رمز عبور
+                            </label>
+
+                            <!-- Wrapped Password Input for Show/Hide Toggle -->
+                            <div class="input-group" dir="rtl">
+                                <button class="btn btn-outline-secondary px-3" type="button" id="togglePassword" title="نمایش/مخفی کردن رمز">
+                                    <i class="fa fa-eye" id="togglePasswordIcon"></i>
+                                </button>
+                                {{ form.password }}
+                            </div>
+                        </div>
+
+                        <div class="mb-5 w-75 mt-5 mx-auto"> <!-- Added mx-auto to center it perfectly -->
+                            <label class="form-label font-small small text-muted fw-bold">
+                                <i class="fa fa-shield-alt small me-1"></i> لطفا حاصل جمع زیر را وارد کنید
+                            </label>
+                            <div class="input-group" dir="rtl">
+                                <span class="input-group-text small bg-light text-navy fw-bold px-4">
+                                    {{ captcha_a }} + {{ captcha_b }} =
+                                </span>
+                                <input type="number" name="captcha" id="captchaInput" class="form-control small text-center font-medium" placeholder="؟" required>
+                            </div>
+                        </div>
+
+                        <button type="submit" class="btn btn-outline-navy w-100 py-3 rounded-pill fw-bold fs-5 shadow-sm">
+                            ورود <i class="fa fa-sign-in-alt ms-2"></i>
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Script to handle Show/Hide Password -->
+<script>
+    document.addEventListener("DOMContentLoaded", function() {
+        const togglePasswordBtn = document.getElementById("togglePassword");
+        const passwordInput = document.getElementById("{{ form.password.id_for_label }}");
+        const toggleIcon = document.getElementById("togglePasswordIcon");
+
+        if(togglePasswordBtn && passwordInput) {
+            togglePasswordBtn.addEventListener("click", function() {
+                // Toggle the type attribute
+                const type = passwordInput.getAttribute("type") === "password" ? "text" : "password";
+                passwordInput.setAttribute("type", type);
+
+                // Toggle the eye icon
+                if (type === "text") {
+                    toggleIcon.classList.remove("fa-eye");
+                    toggleIcon.classList.add("fa-eye-slash");
+                } else {
+                    toggleIcon.classList.remove("fa-eye-slash");
+                    toggleIcon.classList.add("fa-eye");
+                }
+            });
+        }
+    });
+</script>
+{% endblock %}
